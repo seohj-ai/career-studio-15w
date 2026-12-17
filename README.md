@@ -12,3 +12,5 @@
 - Linux 앱 메뉴의 ‘커리어 스튜디오 운영’ 또는 `bash local-operations.sh`로 공지를 로컬에 작성·노출·내리고, 공식 Canvas 주소와 백업을 관리합니다. DBeaver는 읽기 전용으로 엽니다.
 - 사이트 공개판은 GitHub Pages의 데이터 스냅샷만 사용합니다. 새 스냅샷은 `python3 operations.py export-public 새파일.json`으로 별도 생성해 내용을 검토한 다음 승인된 범위에서 `operations.json`과 교체합니다. 로컬 공지·초안·감사기록·학생 노트·DB 파일은 내보내지 않습니다. 현재 공개 스냅샷은 운영표 15주만 포함합니다.
 - 첫 설치는 `python3 operations.py init`을 먼저 실행합니다. 테스트는 `python3 operations-test.py`로 시작할 수 있습니다. 백업은 서비스 중에도 SQLite 백업 API로 생성하며, 자동 백업은 최근 14개를 보관합니다. 복원은 검증된 백업을 별도 위치에 열어 테스트하고 운영자의 승인을 받은 뒤 적용합니다.
+
+지원 준비실은 9·11주차의 보충 활동입니다. STAR 작성 자료를 텍스트로 내려받거나 워크북 JSON으로 백업할 수 있습니다. 면접 타이머는 음성을 녹음하지 않습니다.

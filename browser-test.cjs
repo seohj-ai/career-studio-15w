@@ -16,6 +16,18 @@ await ev("document.querySelector('#search').value='NCS'; document.querySelector(
 await ev("document.querySelector('.card').click()");await wait("!!document.querySelector('#quiz')");
 await ev("document.querySelector('[data-check]').click();document.querySelector('#fav').click();document.querySelector('#note').value='가상 테스트';document.querySelector('#save-note').click();document.querySelectorAll('[name=q]')[1].click();document.querySelector('#quiz').requestSubmit();document.querySelector('#done').click();");await wait("document.querySelector('#answer').textContent.startsWith('정답')");
 await ev("document.querySelector('.skip').click()");assert.equal(await ev("location.hash"),'#week/5');assert.equal(await ev("document.activeElement.id"),'main');await ev("document.querySelector('#note').value='자동 저장 테스트';document.querySelector('#note').dispatchEvent(new Event('input'))");await c('Page.reload');await wait("document.querySelector('#note')?.value==='자동 저장 테스트'");assert.equal(await ev("document.querySelector('#done').getAttribute('aria-pressed')"),'true');
+await ev("location.hash='#prep'");await wait("!!document.querySelector('#prep-run')");
+await ev("document.querySelector('[data-prep=action]').value='공개 자료로 표를 만들었습니다.'; document.querySelector('[data-prep=action]').dispatchEvent(new Event('input')); document.querySelector('#prep-question').selectedIndex=1; document.querySelector('#prep-question').dispatchEvent(new Event('change'))");
+await c('Page.reload');await wait("document.querySelector('[data-prep=action]')?.value==='공개 자료로 표를 만들었습니다.'");
+assert.equal(await ev("document.querySelector('#prep-question').value"),'1');
+await ev("document.querySelector('#prep-run').click()");await wait("document.querySelector('#prep-clock').textContent!=='60초'");
+await ev("document.querySelector('#prep-run').click()");assert.equal(await ev("document.querySelector('#prep-run').textContent"),'계속');
+await ev("document.querySelector('#prep-reset').click()");assert.equal(await ev("document.querySelector('#prep-clock').textContent"),'60초');
+await ev("document.querySelector('#prep-run').click(); window._careerNow=Date.now; Date.now=()=>window._careerNow()+61000");
+await wait("document.querySelector('#prep-feedback').textContent.includes('60초가 끝났습니다')");
+await ev("Date.now=window._careerNow;delete window._careerNow");
+assert.equal(await ev("document.querySelector('#prep-clock').textContent"),'0초');
+console.log('PASS Chrome: STAR drafts survive reload, timer starts, pauses, resets and reaches zero');
 await ev("location.hash='#schedule'");await wait("document.querySelectorAll('tbody tr').length===15");assert.equal(await ev("document.querySelectorAll('.lms-row').length"),8);
 await ev("location.hash='#portfolio'");await wait("!!document.querySelector('#backup')");assert.equal(await ev("document.querySelectorAll('.record li').length"),15);
 assert.equal(await ev("document.querySelector('.intro').textContent.includes('완료 1 / 15')"),true);
@@ -25,6 +37,7 @@ await ev("document.querySelector('#backup').click();document.querySelector('#txt
 for(let j=0;j<30&&!fs.existsSync(path.join(out,'career-notes.txt'));j++)await new Promise(r=>setTimeout(r,100));
 const backup=JSON.parse(fs.readFileSync(path.join(out,'career-workbook.json'),'utf8'));
 assert.equal(backup.workbook.notes[5],'자동 저장 테스트');
+assert.equal(backup.workbook.prep.action,'공개 자료로 표를 만들었습니다.');
 assert.match(fs.readFileSync(path.join(out,'career-notes.txt'),'utf8'),/자동 저장 테스트/);
 const imported=path.join(out,'restore.json');fs.writeFileSync(imported,JSON.stringify({version:1,workbook:{done:{1:true},notes:{1:'복원 테스트'},lms:'javascript:;'}}));
 const root=await c('DOM.getDocument');const inp=await c('DOM.querySelector',{nodeId:root.root.nodeId,selector:'#restore'});await c('DOM.setFileInputFiles',{nodeId:inp.nodeId,files:[imported]});
@@ -35,5 +48,6 @@ await ev("document.querySelector('[name=lms]').value='http://localhost/';documen
 await ev("document.querySelector('[name=lms]').value='https://example.edu/';document.querySelector('#settings').requestSubmit()");await ev("location.hash='#week/5'");await wait("!!document.querySelector('.panel a[target]')");assert.equal(await ev("document.querySelector('.panel a[target]').href"),'https://example.edu/');
 await c('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await ev("location.hash='#home'");await wait("document.querySelectorAll('.card').length===15");assert.equal(await ev("document.documentElement.scrollWidth<=390"),true);
 await ev("location.hash='#schedule'");await wait("!!document.querySelector('.table-wrap')");assert.equal(await ev("document.documentElement.scrollWidth<=390 && document.querySelector('.table-wrap').scrollWidth>390"),true);
+await ev("location.hash='#prep'");await wait("!!document.querySelector('#prep-run')");assert.equal(await ev("document.documentElement.scrollWidth<=390"),true);
 ws.close();console.log('PASS Chrome: 15 weeks, filters, notes, favorites, quiz, progress, reload persistence, safe LMS URL, 390px layout');
 })().catch(e=>{console.error(e);process.exit(1)});setTimeout(()=>process.exit(2),28000).unref();
