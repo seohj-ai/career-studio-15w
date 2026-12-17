@@ -1,6 +1,7 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-import mimetypes, os
+import json, mimetypes, os, sqlite3
+from operations import content, DEFAULT
 ROOT = Path(__file__).resolve().parent
 FILES = frozenset(('/index.html','/app.js','/curriculum.js','/style.css','/mark.svg'))
 class Handler(BaseHTTPRequestHandler):
@@ -10,7 +11,16 @@ class Handler(BaseHTTPRequestHandler):
         from urllib.parse import urlsplit
         try: path=urlsplit(self.path).path
         except ValueError: self.send_error(400); return
+        if self.headers.get('Host','') not in (f'127.0.0.1:{self.server.server_port}',f'localhost:{self.server.server_port}'):
+            self.send_error(400); return
         if path=='/healthz': data=b'ok\n'; kind='text/plain; charset=utf-8'
+        elif path=='/operations.json':
+            try:
+                data=(json.dumps(content(DEFAULT),ensure_ascii=False)+'\n').encode('utf-8')
+                kind='application/json; charset=utf-8'
+            except (OSError,ValueError,sqlite3.Error) as e:
+                self.log_error("Operations unavailable: %s",type(e).__name__)
+                self.send_error(503); return
         else:
             path='/index.html' if path=='/' else path
             if path not in FILES: self.send_error(404); return

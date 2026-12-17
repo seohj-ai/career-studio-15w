@@ -1,0 +1,4 @@
+operations.sqlite3*
+__pycache__/
+*.sqlite3
+*.partial
