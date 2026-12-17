@@ -3,7 +3,7 @@ from pathlib import Path
 import json, mimetypes, os, sqlite3
 from operations import content, DEFAULT
 ROOT = Path(__file__).resolve().parent
-FILES = frozenset(('/index.html','/app.js','/curriculum.js','/style.css','/mark.svg'))
+FILES = frozenset(('/index.html','/app.js','/curriculum.js','/style.css','/mark.svg','/career-contours.webp','/career-contours-small.webp'))
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self): self.serve(True)
     def do_HEAD(self): self.serve(False)
