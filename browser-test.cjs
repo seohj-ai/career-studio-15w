@@ -5,6 +5,12 @@ const c=(method,params={})=>new Promise((res,rej)=>{let i=++id;p.set(i,[res,rej]
 const ev=async expression=>{const r=await c('Runtime.evaluate',{expression,returnByValue:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;};
 const wait=async s=>{for(let i=0;i<60;i++){if(await ev(s))return;await new Promise(r=>setTimeout(r,85));}throw Error(s);};
 await c('Page.enable');await c('Page.navigate',{url:process.env.CAREER_TEST_URL||'http://127.0.0.1:8805/'});await wait("document.querySelectorAll('.card').length===15");
+for(const [q,topic] of [['5주차','NCS'],['이력서','입사지원서']]){
+ await ev("document.querySelector('#search').value="+JSON.stringify(q)+"; document.querySelector('#search').dispatchEvent(new Event('input'))");
+ assert.equal(await ev("document.querySelectorAll('.card').length"),1);
+ assert.equal(await ev("document.querySelector('.card').textContent.includes("+JSON.stringify(topic)+")"),true);
+}
+await ev("document.querySelector('#search').value=''; document.querySelector('#search').dispatchEvent(new Event('input'))");
 await ev("document.querySelector('[data-filter=탐색]').click()");assert.equal(await ev("document.querySelectorAll('.card').length"),5);
 await ev("document.querySelector('#search').value='NCS'; document.querySelector('#search').dispatchEvent(new Event('input'))");assert.equal(await ev("document.querySelectorAll('.card').length"),1);
 await ev("document.querySelector('.card').click()");await wait("!!document.querySelector('#quiz')");
