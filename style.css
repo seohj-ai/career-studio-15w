@@ -151,3 +151,11 @@ footer span { margin: 0 .25em; }
   .lms-row, thead { background: white; }
   tr { break-inside: avoid; }
 }
+
+.storage-warning { background:#fff3e2; color:#532918; border-bottom:1px solid #dab899; }
+.storage-warning .wrap { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-block:12px; }
+.storage-warning p { margin:0; }
+.storage-warning strong { display:block; }
+.storage-warning button { flex:none; }
+@media(max-width:540px) { .storage-warning .wrap { align-items:flex-start; flex-direction:column; } }
+@media print { .storage-warning { display:none !important; } }

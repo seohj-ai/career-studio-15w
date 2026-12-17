@@ -49,5 +49,17 @@ await ev("document.querySelector('[name=lms]').value='https://example.edu/';docu
 await c('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await ev("location.hash='#home'");await wait("document.querySelectorAll('.card').length===15");assert.equal(await ev("document.documentElement.scrollWidth<=390"),true);
 await ev("location.hash='#schedule'");await wait("!!document.querySelector('.table-wrap')");assert.equal(await ev("document.documentElement.scrollWidth<=390 && document.querySelector('.table-wrap').scrollWidth>390"),true);
 await ev("location.hash='#prep'");await wait("!!document.querySelector('#prep-run')");assert.equal(await ev("document.documentElement.scrollWidth<=390"),true);
+assert.equal(await ev("document.querySelector('#storage-warning').hidden"),true);
+const storageJs=await c('Page.addScriptToEvaluateOnNewDocument',{source:"Storage.prototype.getItem=Storage.prototype.setItem=function(){throw new DOMException('blocked','SecurityError')}"});
+await c('Page.reload');
+await wait("!!document.querySelector('#prep-run') && !document.querySelector('#storage-warning').hidden");
+await ev("document.querySelector('[data-prep=action]').value='저장 차단 가상 기록';document.querySelector('[data-prep=action]').dispatchEvent(new Event('input'))");
+fs.unlinkSync(path.join(out,'career-workbook.json'));
+await ev("document.querySelector('#storage-backup').click()");
+for(let j=0;j<30&&!fs.existsSync(path.join(out,'career-workbook.json'));j++)await new Promise(r=>setTimeout(r,100));
+assert.equal(JSON.parse(fs.readFileSync(path.join(out,'career-workbook.json'),'utf8')).workbook.prep.action,'저장 차단 가상 기록');
+assert.equal(await ev("document.documentElement.scrollWidth<=390"),true);
+await c('Page.removeScriptToEvaluateOnNewDocument',{identifier:storageJs.identifier});
+console.log('PASS Chrome: storage disabled warning and emergency JSON download');
 ws.close();console.log('PASS Chrome: 15 weeks, filters, notes, favorites, quiz, progress, reload persistence, safe LMS URL, 390px layout');
 })().catch(e=>{console.error(e);process.exit(1)});setTimeout(()=>process.exit(2),28000).unref();
